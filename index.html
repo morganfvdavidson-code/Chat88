@@ -1,141 +1,571 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101323"><title>Chat88 — Talk to your people</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat88</title>
 <style>
-:root{--bg:#0b0e19;--panel:#121729;--panel2:#171e33;--line:#252e49;--text:#f5f7ff;--muted:#929bb6;--purple:#8b6cff;--cyan:#49d9e8;--green:#4de0a1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#20234b 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.hidden{display:none!important}
-.app{min-height:100vh;display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1500px;margin:auto;padding:18px;gap:16px}
-.sidebar,.chat{background:rgba(18,23,41,.94);border:1px solid var(--line);border-radius:24px;min-height:calc(100vh - 36px);box-shadow:0 20px 70px #0005}
-.sidebar{padding:22px 16px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 24px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#4e8dff);display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 8px 24px #785dff55}.brand strong{font-size:20px;letter-spacing:-.6px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px}
-.section-label{color:#75809e;font-size:10px;font-weight:800;letter-spacing:1.7px;padding:14px 10px 9px}.new-chat{width:100%;padding:12px 14px;border-radius:13px;background:#252b47;text-align:left;font-weight:700}.new-chat span{float:right;color:var(--cyan);font-size:19px}.search{margin:14px 0 4px;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#0d1324;color:var(--text);outline:none}.search:focus,input:focus{border-color:var(--purple)}
-.contacts{overflow:auto;flex:1}.contact{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:14px;margin:3px 0;cursor:pointer}.contact:hover,.contact.active{background:#222a46}.avatar{width:39px;height:39px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#6254b9,#327b99);font-weight:800}.contact-info{min-width:0;flex:1}.contact-info b{display:block;font-size:13px}.contact-info small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.empty-contacts{color:var(--muted);font-size:12px;padding:15px 10px}
-.profile{border-top:1px solid var(--line);padding:16px 5px 0;display:flex;align-items:center;gap:10px}.profile .avatar{background:linear-gradient(145deg,#a45cff,#ef6dba)}.profile-info{flex:1;min-width:0}.profile-info b{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis}.profile-info small{font-size:11px;color:var(--muted)}.signout{background:#242b42;padding:8px 10px;border-radius:10px;font-size:11px}
-.chat{display:flex;flex-direction:column;overflow:hidden}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:12px}.topbar .avatar{width:42px;height:42px}.topbar h2{font-size:16px;margin:0}.topbar p{font-size:11px;color:var(--muted);margin:2px 0}.secure{margin-left:auto;color:var(--green);font-size:11px;background:#17372f;padding:7px 10px;border-radius:20px}
-.welcome{margin:auto;text-align:center;max-width:440px;padding:30px}.welcome-icon{width:86px;height:86px;margin:0 auto 20px;border-radius:28px;background:linear-gradient(135deg,#8b6cff,#38cde0);display:grid;place-items:center;font-size:38px;box-shadow:0 18px 50px #725cff44}.welcome h1{font-size:30px;letter-spacing:-1px;margin:0 0 10px}.welcome p{color:var(--muted);margin:0 0 23px}.primary{background:linear-gradient(100deg,#8968ff,#5b8eff);padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 8px 22px #755bff35}.messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:13px}.day{text-align:center;color:#77819e;font-size:10px;letter-spacing:1px;margin:8px}.bubble-row{display:flex;gap:9px;max-width:78%;align-items:flex-end}.bubble-row.mine{align-self:flex-end;flex-direction:row-reverse}.bubble{background:#202943;border:1px solid #2a3555;padding:11px 14px;border-radius:16px 16px 16px 5px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.mine .bubble{background:linear-gradient(135deg,#6552c5,#496ed0);border:0;border-radius:16px 16px 5px 16px}.stamp{font-size:9px;color:#aab3ce;margin:5px 3px 0}.composer{border-top:1px solid var(--line);padding:17px 20px;display:flex;gap:10px}.composer input{flex:1;min-width:0;background:#0d1324;border:1px solid var(--line);border-radius:13px;padding:13px 15px;color:var(--text);outline:none}.send{width:48px;border-radius:13px;background:linear-gradient(135deg,#8b6cff,#4c8fff);font-size:19px}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:min(440px,100%);padding:32px;background:#121729;border:1px solid var(--line);border-radius:24px;box-shadow:0 25px 80px #0007}.auth-card .brand{padding:0 0 20px}.auth-card h1{font-size:25px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;margin:0 0 23px}.field{margin:13px 0}.field label{display:block;color:#aab3ce;font-size:11px;font-weight:700;margin-bottom:7px}.field input{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0d1324;color:white;outline:none}.auth-actions{display:flex;gap:9px;margin-top:18px}.auth-actions button{flex:1;padding:12px;border-radius:11px;font-weight:800}.secondary{background:#252d48}.note{font-size:11px;color:var(--muted);margin-top:18px}.error{color:#ff8d9c;font-size:12px;min-height:18px;margin-top:10px}.modal-backdrop{position:fixed;inset:0;background:#050711c9;display:grid;place-items:center;padding:18px;z-index:5}.modal{width:min(430px,100%);background:#171e33;border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 25px 80px #0009}.modal h3{margin:0 0 7px}.modal p{font-size:12px;color:var(--muted);margin:0 0 17px}.modal input{width:100%;padding:13px;border-radius:11px;background:#0d1324;color:white;border:1px solid var(--line);outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.modal-actions button{padding:10px 14px;border-radius:10px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#202943;border:1px solid #3b496c;padding:11px 16px;border-radius:12px;font-size:12px;z-index:9;box-shadow:0 8px 30px #0008}
-@media(max-width:760px){.app{grid-template-columns:1fr;padding:8px;gap:8px}.sidebar{min-height:auto;border-radius:18px;padding:13px}.brand{padding:0 5px 10px}.section-label{display:none}.new-chat{width:auto;position:absolute;right:24px;top:19px;padding:10px 12px}.search{margin:5px 0}.contacts{display:flex;overflow-x:auto;gap:5px}.contact{min-width:135px;padding:8px}.contact-info small{display:none}.profile{display:none}.chat{min-height:65vh;border-radius:18px}.topbar{height:65px;padding:0 14px}.messages{padding:15px}.bubble-row{max-width:90%}.composer{padding:12px}.secure{display:none}}
+:root {
+  --bg:#0b0e19;
+  --panel:#121729;
+  --line:#252e49;
+  --text:#f5f7ff;
+  --muted:#929bb6;
+  --purple:#8b6cff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+.hidden {display:none!important}
+.auth-wrap {
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.auth-card {
+  width:min(440px,100%);
+  padding:30px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:24px;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:25px;
+}
+.logo {
+  width:45px;
+  height:45px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#8b6cff,#4e8dff);
+  font-size:21px;
+  font-weight:bold;
+}
+.brand strong {font-size:22px}
+.brand small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+}
+h1 {font-size:27px}
+.sub {color:var(--muted);font-size:13px}
+.oauth-list {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:22px 0;
+}
+.oauth-btn {
+  padding:14px 8px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#202943;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+.oauth-btn:hover {background:#303b5d}
+.google {color:#80aaff}
+.microsoft {color:#65c9ff}
+.discord {color:#a99aff}
+.apple {color:white}
+.divider {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--muted);
+  font-size:10px;
+  margin:20px 0;
+}
+.divider:before,.divider:after {
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+.field {margin:13px 0}
+.field label {
+  display:block;
+  font-size:11px;
+  margin-bottom:7px;
+  color:var(--muted);
+}
+input {
+  width:100%;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#0d1324;
+  color:white;
+  outline:none;
+}
+input:focus {border-color:var(--purple)}
+.actions {display:flex;gap:10px;margin-top:18px}
+button {cursor:pointer}
+.primary,.secondary {
+  flex:1;
+  padding:13px;
+  border:0;
+  border-radius:11px;
+  font-weight:bold;
+  color:white;
+}
+.primary {
+  background:linear-gradient(100deg,#8968ff,#5b8eff);
+}
+.secondary {background:#252d48}
+.error {
+  color:#ff8999;
+  font-size:12px;
+  margin-top:12px;
+  min-height:18px;
+}
+.note {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:20px;
+}
+.app {
+  display:grid;
+  grid-template-columns:280px 1fr;
+  min-height:100vh;
+  padding:15px;
+  gap:15px;
+}
+.sidebar,.chat {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+.sidebar {padding:20px}
+.new-chat {
+  width:100%;
+  padding:13px;
+  background:#252d48;
+  border:0;
+  color:white;
+  border-radius:12px;
+  margin:15px 0;
+}
+.contacts {margin-top:15px}
+.contact {
+  padding:12px;
+  border-radius:12px;
+  cursor:pointer;
+  margin:5px 0;
+  background:#192139;
+  overflow-wrap:anywhere;
+}
+.contact.active {background:#30345b}
+.profile {
+  margin-top:30px;
+  border-top:1px solid var(--line);
+  padding-top:15px;
+  font-size:12px;
+  color:var(--muted);
+}
+.chat {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-height:85vh;
+}
+.topbar {
+  padding:20px;
+  border-bottom:1px solid var(--line);
+  font-weight:bold;
+}
+.messages {
+  flex:1;
+  padding:20px;
+  overflow:auto;
+}
+.bubble {
+  background:#252d48;
+  padding:12px 15px;
+  border-radius:15px;
+  margin:10px 0;
+  width:fit-content;
+  max-width:80%;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.mine {
+  margin-left:auto;
+  background:linear-gradient(120deg,#755bda,#496ed0);
+}
+.composer {
+  display:flex;
+  gap:10px;
+  padding:15px;
+  border-top:1px solid var(--line);
+}
+.composer input {flex:1;min-width:0}
+.send {
+  background:var(--purple);
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:0 20px;
+}
+.welcome {
+  margin:auto;
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+}
+@media(max-width:700px) {
+  .app {grid-template-columns:1fr;padding:8px}
+  .sidebar {padding:13px}
+  .chat {min-height:65vh}
+}
 </style>
 </head>
 <body>
+
 <div id="auth" class="auth-wrap">
  <div class="auth-card">
-  <div class="brand"><div class="logo">88</div><div><strong>Chat88</strong><small>YOUR PEOPLE. YOUR CHAT.</small></div></div>
-  <h1>Welcome to Chat88</h1><p class="sub">Create an account or sign in to message friends.</p>
-  <div class="field"><label>EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
-  <div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
-  <div class="auth-actions"><button class="primary" id="signup">Create account</button><button class="secondary" id="login">Sign in</button></div>
-  <div class="error" id="authError"></div>
-  <p class="note">Chat88 accounts are separate from your email account. Your friends need to create a Chat88 account before you can chat with them.</p>
+
+  <div class="brand">
+   <div class="logo">88</div>
+   <div>
+    <strong>Chat88</strong>
+    <small>YOUR PEOPLE. YOUR CHAT.</small>
+   </div>
+  </div>
+
+  <h1>Welcome to Chat88</h1>
+  <p class="sub">Sign in or create your account.</p>
+
+  <div class="oauth-list">
+   <button class="oauth-btn google" data-provider="google">🌐 Google</button>
+   <button class="oauth-btn microsoft" data-provider="azure">▦ Microsoft</button>
+   <button class="oauth-btn discord" data-provider="discord">🎮 Discord</button>
+   <button class="oauth-btn apple" data-provider="apple">● Apple</button>
+  </div>
+
+  <div class="divider">OR USE EMAIL</div>
+
+  <div class="field">
+   <label>EMAIL ADDRESS</label>
+   <input id="email" type="email" placeholder="you@example.com">
+  </div>
+
+  <div class="field">
+   <label>PASSWORD</label>
+   <input id="password" type="password" placeholder="Password">
+  </div>
+
+  <div class="actions">
+   <button class="primary" id="signup">Sign up</button>
+   <button class="secondary" id="login">Log in</button>
+  </div>
+
+  <div id="authError" class="error"></div>
+
+  <p class="note">
+   By creating an account, you agree to use Chat88 responsibly.
+  </p>
  </div>
 </div>
+
 <div id="app" class="app hidden">
  <aside class="sidebar">
-  <div class="brand"><div class="logo">88</div><div><strong>Chat88</strong><small>YOUR PEOPLE. YOUR CHAT.</small></div></div>
-  <button class="new-chat" id="addFriend">New message <span>＋</span></button>
-  <input class="search" id="search" placeholder="Search conversations…">
-  <div class="section-label">MESSAGES</div><div class="contacts" id="contacts"><div class="empty-contacts">Your chats will show up here.</div></div>
-  <div class="profile"><div class="avatar" id="myAvatar">?</div><div class="profile-info"><b id="myName">Loading…</b><small id="myEmail"></small></div><button class="signout" id="signout">Log out</button></div>
+  <div class="brand">
+   <div class="logo">88</div>
+   <strong>Chat88</strong>
+  </div>
+
+  <button class="new-chat" id="addFriend">＋ New message</button>
+
+  <input id="search" placeholder="Search friends...">
+
+  <div class="contacts" id="contacts"></div>
+
+  <div class="profile">
+   <div id="myEmail"></div>
+   <button id="logout" class="secondary">Log out</button>
+  </div>
  </aside>
+
  <main class="chat">
-  <div class="topbar hidden" id="chatHeader"><div class="avatar" id="friendAvatar">?</div><div><h2 id="friendName">Friend</h2><p id="friendEmail"></p></div><div class="secure">● Private account chat</div></div>
-  <div class="welcome" id="welcome"><div class="welcome-icon">✉</div><h1>Make it a conversation.</h1><p>Start a chat with a friend using their email address. Messages stay inside Chat88.</p><button class="primary" id="welcomeAdd">＋ New message</button></div>
-  <div class="messages hidden" id="messages"></div>
-  <form class="composer hidden" id="composer"><input id="messageInput" maxlength="2000" placeholder="Write a message…" autocomplete="off"><button class="send" aria-label="Send">➤</button></form>
+  <div id="header" class="topbar hidden"></div>
+  <div id="welcome" class="welcome">
+   <h1>Welcome to Chat88!</h1>
+   <p>Choose a friend to start messaging.</p>
+  </div>
+  <div id="messages" class="messages hidden"></div>
+  <form id="composer" class="composer hidden">
+   <input id="messageInput" placeholder="Write a message..." maxlength="2000">
+   <button class="send">➤</button>
+  </form>
  </main>
 </div>
-<div id="friendModal" class="modal-backdrop hidden"><div class="modal"><h3>Message a friend</h3><p>Enter the email address they used for their Chat88 account.</p><input id="friendEmailInput" type="email" placeholder="friend@example.com"><div class="error" id="friendError"></div><div class="modal-actions"><button class="secondary" id="cancelFriend">Cancel</button><button class="primary" id="startFriend">Find friend</button></div></div></div>
-<div id="toast" class="toast hidden"></div>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-// 1. Create a free project at https://supabase.com
-// 2. Paste your Project URL and anon/public key below.
-// 3. Run the SQL in setup.sql in Supabase -> SQL Editor.
-const SUPABASE_URL = 'https://pcwskjxftzztiysgzrif.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_j-AuSaF8f1J79gV81ILXFg_SmRKV15K';
-const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PASTE_') && !SUPABASE_ANON_KEY.includes('PASTE_');
-const $ = id => document.getElementById(id);
-let supabase, user, selectedFriend, messageChannel, contacts=[], toastTimer;
-const initials = s => (s||'?').trim().slice(0,1).toUpperCase();
-function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
-function showAuthError(msg){$('authError').textContent=msg}
-function friendlyError(e){return e?.message||'Something went wrong. Please try again.'}
-function showApp(){ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('myEmail').textContent=user.email;$('myName').textContent=user.email.split('@')[0];$('myAvatar').textContent=initials(user.email)}
-function openFriendModal(){ $('friendError').textContent='';$('friendEmailInput').value='';$('friendModal').classList.remove('hidden');setTimeout(()=>$('friendEmailInput').focus(),30)}
-function closeFriendModal(){ $('friendModal').classList.add('hidden') }
-function fmt(ts){return new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
-async function loadContacts(){
- const {data,error}=await supabase.from('friendships').select('user_a,user_b').or(`user_a.eq.${user.id},user_b.eq.${user.id}`);
- if(error){toast(error.message);return}
- const ids=(data||[]).map(x=>x.user_a===user.id?x.user_b:x.user_a);
- if(!ids.length){contacts=[];renderContacts();return}
- const {data:profiles,error:pe}=await supabase.from('profiles').select('id,email').in('id',ids);
- if(pe){toast(pe.message);return}
- contacts=(profiles||[]);renderContacts();
+<script type="module">
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+'https://pcwskjxftzztiysgzrif.supabase.co';
+
+const SUPABASE_ANON_KEY =
+'sb_publishable_j-AuSaF8f1J79gV81ILXFg_SmRKV15K';
+
+const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const $=id=>document.getElementById(id);
+
+let user=null;
+let selectedFriend=null;
+let contacts=[];
+let channel=null;
+
+function error(message) {
+ $('authError').textContent=message;
 }
-function renderContacts(){
+
+function showApp() {
+ $('auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('myEmail').textContent=user.email;
+}
+
+async function loadContacts() {
+ const {data,error:e}=await db
+  .from('friendships')
+  .select('user_a,user_b')
+  .or(`user_a.eq.${user.id},user_b.eq.${user.id}`);
+
+ if(e) return alert(e.message);
+
+ const ids=data.map(x=>
+  x.user_a===user.id?x.user_b:x.user_a
+ );
+
+ if(!ids.length) {
+  contacts=[];
+  renderContacts();
+  return;
+ }
+
+ const {data:profiles,error:pe}=await db
+  .from('profiles')
+  .select('id,email')
+  .in('id',ids);
+
+ if(pe) return alert(pe.message);
+
+ contacts=profiles||[];
+ renderContacts();
+}
+
+function renderContacts() {
  const q=$('search').value.toLowerCase();
- const shown=contacts.filter(c=>c.email.toLowerCase().includes(q));
- $('contacts').innerHTML=shown.length?'':'<div class="empty-contacts">No conversations yet. Tap New message to find a friend.</div>';
- shown.forEach(c=>{const el=document.createElement('div');el.className='contact'+(selectedFriend?.id===c.id?' active':'');el.innerHTML=`<div class="avatar">${initials(c.email)}</div><div class="contact-info"><b></b><small></small></div>`;el.querySelector('b').textContent=c.email.split('@')[0];el.querySelector('small').textContent=c.email;el.onclick=()=>selectFriend(c);$('contacts').append(el)});
+ $('contacts').innerHTML='';
+
+ contacts.filter(c=>c.email.toLowerCase().includes(q))
+ .forEach(friend=>{
+  const button=document.createElement('div');
+  button.className='contact'+
+   (selectedFriend?.id===friend.id?' active':'');
+  button.textContent=friend.email;
+  button.onclick=()=>selectFriend(friend);
+  $('contacts').append(button);
+ });
 }
-async function startFriend(){
- const email=$('friendEmailInput').value.trim().toLowerCase();
- if(!email||!email.includes('@')){$('friendError').textContent='Enter a valid email address.';return}
- if(email===user.email.toLowerCase()){$('friendError').textContent="You can't start a chat with yourself.";return}
- $('startFriend').disabled=true;
- try{
-  const {data:friend,error}=await supabase.from('profiles').select('id,email').eq('email',email).maybeSingle();
-  if(error)throw error;
-  if(!friend){$('friendError').textContent='No Chat88 account found for that email. Ask your friend to sign up first.';return}
-  const a=user.id<friend.id?user.id:friend.id,b=user.id<friend.id?friend.id:user.id;
-  const {error:fe}=await supabase.from('friendships').upsert({user_a:a,user_b:b},{onConflict:'user_a,user_b'});
-  if(fe)throw fe;
-  closeFriendModal();await loadContacts();selectFriend(friend);
- }catch(e){$('friendError').textContent=friendlyError(e)}finally{$('startFriend').disabled=false}
+
+async function addFriend() {
+ const email=prompt("Enter your friend's Chat88 email:");
+ if(!email) return;
+
+ if(email.toLowerCase()===user.email.toLowerCase())
+  return alert("You cannot add yourself.");
+
+ const {data:friend,error:e}=await db
+  .from('profiles')
+  .select('id,email')
+  .eq('email',email.toLowerCase().trim())
+  .maybeSingle();
+
+ if(e) return alert(e.message);
+ if(!friend) return alert("Chat88 account not found.");
+
+ const a=user.id<friend.id?user.id:friend.id;
+ const b=user.id<friend.id?friend.id:user.id;
+
+ const {error:fe}=await db.from('friendships')
+  .upsert({user_a:a,user_b:b});
+
+ if(fe) return alert(fe.message);
+
+ await loadContacts();
+ selectFriend(friend);
 }
-async function selectFriend(friend){
- selectedFriend=friend;renderContacts();
- $('welcome').classList.add('hidden');$('chatHeader').classList.remove('hidden');$('messages').classList.remove('hidden');$('composer').classList.remove('hidden');
- $('friendName').textContent=friend.email.split('@')[0];$('friendEmail').textContent=friend.email;$('friendAvatar').textContent=initials(friend.email);
- if(messageChannel){await supabase.removeChannel(messageChannel);messageChannel=null}
+
+async function selectFriend(friend) {
+ selectedFriend=friend;
+ renderContacts();
+
+ $('welcome').classList.add('hidden');
+ $('header').classList.remove('hidden');
+ $('messages').classList.remove('hidden');
+ $('composer').classList.remove('hidden');
+
+ $('header').textContent=friend.email;
+
+ if(channel) {
+  await db.removeChannel(channel);
+  channel=null;
+ }
+
  await loadMessages();
- messageChannel=supabase.channel('chat-'+[user.id,friend.id].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
-  const m=payload.new;if((m.sender_id===user.id&&m.receiver_id===friend.id)||(m.sender_id===friend.id&&m.receiver_id===user.id))appendMessage(m);
+
+ channel=db.channel('chat-'+[user.id,friend.id].sort().join('-'))
+ .on('postgres_changes',{
+  event:'INSERT',
+  schema:'public',
+  table:'messages'
+ },payload=>{
+  const m=payload.new;
+  if(
+   (m.sender_id===user.id&&m.receiver_id===friend.id)||
+   (m.sender_id===friend.id&&m.receiver_id===user.id)
+  ) appendMessage(m);
  }).subscribe();
 }
-function appendMessage(m){
- if(document.querySelector(`[data-message-id="${m.id}"]`))return;
- const mine=m.sender_id===user.id,row=document.createElement('div');row.className='bubble-row'+(mine?' mine':'');row.dataset.messageId=m.id;
- const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.body;
- const stamp=document.createElement('div');stamp.className='stamp';stamp.textContent=fmt(m.created_at);
- const wrap=document.createElement('div');wrap.append(bubble,stamp);row.append(wrap);$('messages').append(row);$('messages').scrollTop=$('messages').scrollHeight;
+
+function appendMessage(m) {
+ if(document.querySelector(`[data-id="${m.id}"]`)) return;
+
+ const bubble=document.createElement('div');
+ bubble.className='bubble'+
+  (m.sender_id===user.id?' mine':'');
+ bubble.dataset.id=m.id;
+ bubble.textContent=m.body;
+
+ $('messages').append(bubble);
+ $('messages').scrollTop=$('messages').scrollHeight;
 }
-async function loadMessages(){
- $('messages').innerHTML='<div class="day">LOADING MESSAGES</div>';
- const f=selectedFriend.id;
- const {data,error}=await supabase.from('messages').select('*').or(`and(sender_id.eq.${user.id},receiver_id.eq.${f}),and(sender_id.eq.${f},receiver_id.eq.${user.id})`).order('created_at',{ascending:true}).limit(300);
+
+async function loadMessages() {
  $('messages').innerHTML='';
- if(error){toast(error.message);return}
- if(!data?.length){$('messages').innerHTML='<div class="day">THIS IS THE START OF YOUR CHAT</div>';return}
+
+ const f=selectedFriend.id;
+
+ const {data,error:e}=await db.from('messages')
+ .select('*')
+ .or(`and(sender_id.eq.${user.id},receiver_id.eq.${f}),and(sender_id.eq.${f},receiver_id.eq.${user.id})`)
+ .order('created_at',{ascending:true})
+ .limit(300);
+
+ if(e) return alert(e.message);
+
  data.forEach(appendMessage);
 }
-$('signup').onclick=async()=>{if(!configured)return;showAuthError('');const {error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)showAuthError(friendlyError(error));else showAuthError('Account created! Check your email to confirm, then sign in.')};
-$('login').onclick=async()=>{if(!configured)return;showAuthError('');const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)showAuthError(friendlyError(error));else{user=data.user;showApp();await loadContacts()}};
-$('signout').onclick=async()=>{await supabase.auth.signOut();location.reload()};
-$('addFriend').onclick=$('welcomeAdd').onclick=openFriendModal;
-$('cancelFriend').onclick=closeFriendModal;$('startFriend').onclick=startFriend;$('search').oninput=renderContacts;
-$('composer').onsubmit=async e=>{e.preventDefault();const body=$('messageInput').value.trim();if(!body||!selectedFriend)return;$('messageInput').value='';const {error}=await supabase.from('messages').insert({sender_id:user.id,receiver_id:selectedFriend.id,body});if(error){$('messageInput').value=body;toast(error.message)}};
-$('friendEmailInput').onkeydown=e=>{if(e.key==='Enter')startFriend()};
-if(!configured){showAuthError('Setup needed: add your Supabase URL and anon key in index.html, then run setup.sql.');$('signup').disabled=true;$('login').disabled=true}
-else{
- supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- const {data:{session}}=await supabase.auth.getSession();
- if(session){user=session.user;showApp();await loadContacts()}
- supabase.auth.onAuthStateChange(async(_event,session)=>{if(session&&!user){user=session.user;showApp();await loadContacts()}});
+
+$('signup').onclick=async()=>{
+ error('');
+
+ const {error:e}=await db.auth.signUp({
+  email:$('email').value.trim(),
+  password:$('password').value
+ });
+
+ if(e) error(e.message);
+ else error('Check your email to confirm your account, then log in.');
+};
+
+$('login').onclick=async()=>{
+ error('');
+
+ const {data,error:e}=await db.auth.signInWithPassword({
+  email:$('email').value.trim(),
+  password:$('password').value
+ });
+
+ if(e) return error(e.message);
+
+ user=data.user;
+ showApp();
+ await loadContacts();
+};
+
+document.querySelectorAll('[data-provider]').forEach(button=>{
+ button.onclick=async()=>{
+  const provider=button.dataset.provider;
+  button.disabled=true;
+
+  const options={
+   redirectTo:location.origin+location.pathname
+  };
+
+  if(provider==='azure') options.scopes='email';
+
+  const {error:e}=await db.auth.signInWithOAuth({
+   provider,
+   options
+  });
+
+  if(e) {
+   error(e.message);
+   button.disabled=false;
+  }
+ };
+});
+
+$('logout').onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+$('addFriend').onclick=addFriend;
+$('search').oninput=renderContacts;
+
+$('composer').onsubmit=async e=>{
+ e.preventDefault();
+
+ const body=$('messageInput').value.trim();
+ if(!body||!selectedFriend) return;
+
+ $('messageInput').value='';
+
+ const {error:e}=await db.from('messages').insert({
+  sender_id:user.id,
+  receiver_id:selectedFriend.id,
+  body
+ });
+
+ if(e) alert(e.message);
+};
+
+const {data:{session}}=await db.auth.getSession();
+
+if(session) {
+ user=session.user;
+ showApp();
+ await loadContacts();
 }
+
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(session&&!user) {
+  user=session.user;
+  showApp();
+  await loadContacts();
+ }
+});
 </script>
-</body></html>
+</body>
+</html>
