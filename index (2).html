@@ -54,8 +54,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // 1. Create a free project at https://supabase.com
 // 2. Paste your Project URL and anon/public key below.
 // 3. Run the SQL in setup.sql in Supabase -> SQL Editor.
-const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL';
-const SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://pcwskjxftzztiysgzrif.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_j-AuSaF8f1J79gV81ILXFg_SmRKV15K';
 const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PASTE_') && !SUPABASE_ANON_KEY.includes('PASTE_');
 const $ = id => document.getElementById(id);
 let supabase, user, selectedFriend, messageChannel, contacts=[], toastTimer;
