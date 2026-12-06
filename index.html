@@ -315,257 +315,286 @@ button {cursor:pointer}
 </div>
 
 <script type="module">
-import {createClient} from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $ = id => document.getElementById(id);
+let db = null;
+let user = null;
+let selectedFriend = null;
+let contacts = [];
+let channel = null;
 
-const SUPABASE_URL =
-'https://pcwskjxftzztiysgzrif.supabase.co';
+function showError(message) {
+  $("authError").textContent = message || "";
+}
 
-const SUPABASE_ANON_KEY =
-'sb_publishable_j-AuSaF8f1J79gV81ILXFg_SmRKV15K';
-
-const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-
-const $=id=>document.getElementById(id);
-
-let user=null;
-let selectedFriend=null;
-let contacts=[];
-let channel=null;
-
-function error(message) {
- $('authError').textContent=message;
+function setBusy(busy, message = "") {
+  $("signup").disabled = busy;
+  $("login").disabled = busy;
+  $("signup").textContent = busy ? "Please wait..." : "Sign up";
+  $("login").textContent = busy ? "Please wait..." : "Log in";
+  if (message) showError(message);
 }
 
 function showApp() {
- $('auth').classList.add('hidden');
- $('app').classList.remove('hidden');
- $('myEmail').textContent=user.email;
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("myEmail").textContent = user?.email || "";
 }
 
 async function loadContacts() {
- const {data,error:e}=await db
-  .from('friendships')
-  .select('user_a,user_b')
-  .or(`user_a.eq.${user.id},user_b.eq.${user.id}`);
+  const { data, error: e } = await db.from("friendships")
+    .select("user_a,user_b")
+    .or(`user_a.eq.${user.id},user_b.eq.${user.id}`);
 
- if(e) return alert(e.message);
+  if (e) {
+    alert("Couldn't load friends: " + e.message);
+    return;
+  }
 
- const ids=data.map(x=>
-  x.user_a===user.id?x.user_b:x.user_a
- );
+  const ids = (data || []).map(x => x.user_a === user.id ? x.user_b : x.user_a);
+  if (!ids.length) {
+    contacts = [];
+    renderContacts();
+    return;
+  }
 
- if(!ids.length) {
-  contacts=[];
+  const { data: profiles, error: pe } = await db.from("profiles")
+    .select("id,email")
+    .in("id", ids);
+
+  if (pe) {
+    alert("Couldn't load profiles: " + pe.message);
+    return;
+  }
+
+  contacts = profiles || [];
   renderContacts();
-  return;
- }
-
- const {data:profiles,error:pe}=await db
-  .from('profiles')
-  .select('id,email')
-  .in('id',ids);
-
- if(pe) return alert(pe.message);
-
- contacts=profiles||[];
- renderContacts();
 }
 
 function renderContacts() {
- const q=$('search').value.toLowerCase();
- $('contacts').innerHTML='';
+  const q = $("search").value.toLowerCase();
+  $("contacts").innerHTML = "";
 
- contacts.filter(c=>c.email.toLowerCase().includes(q))
- .forEach(friend=>{
-  const button=document.createElement('div');
-  button.className='contact'+
-   (selectedFriend?.id===friend.id?' active':'');
-  button.textContent=friend.email;
-  button.onclick=()=>selectFriend(friend);
-  $('contacts').append(button);
- });
+  contacts.filter(c => (c.email || "").toLowerCase().includes(q)).forEach(friend => {
+    const item = document.createElement("div");
+    item.className = "contact" + (selectedFriend?.id === friend.id ? " active" : "");
+    item.textContent = friend.email || "Chat88 friend";
+    item.onclick = () => selectFriend(friend);
+    $("contacts").append(item);
+  });
 }
 
 async function addFriend() {
- const email=prompt("Enter your friend's Chat88 email:");
- if(!email) return;
+  const entered = prompt("Enter your friend's Chat88 email:");
+  if (!entered) return;
+  const email = entered.trim().toLowerCase();
 
- if(email.toLowerCase()===user.email.toLowerCase())
-  return alert("You cannot add yourself.");
+  if (email === (user.email || "").toLowerCase()) {
+    alert("You cannot add yourself.");
+    return;
+  }
 
- const {data:friend,error:e}=await db
-  .from('profiles')
-  .select('id,email')
-  .eq('email',email.toLowerCase().trim())
-  .maybeSingle();
+  const { data: friend, error: e } = await db.from("profiles")
+    .select("id,email")
+    .eq("email", email)
+    .maybeSingle();
 
- if(e) return alert(e.message);
- if(!friend) return alert("Chat88 account not found.");
+  if (e) return alert(e.message);
+  if (!friend) return alert("Chat88 account not found.");
 
- const a=user.id<friend.id?user.id:friend.id;
- const b=user.id<friend.id?friend.id:user.id;
+  const a = user.id < friend.id ? user.id : friend.id;
+  const b = user.id < friend.id ? friend.id : user.id;
+  const { error: fe } = await db.from("friendships").upsert({ user_a: a, user_b: b });
 
- const {error:fe}=await db.from('friendships')
-  .upsert({user_a:a,user_b:b});
-
- if(fe) return alert(fe.message);
-
- await loadContacts();
- selectFriend(friend);
+  if (fe) return alert(fe.message);
+  await loadContacts();
+  await selectFriend(friend);
 }
 
 async function selectFriend(friend) {
- selectedFriend=friend;
- renderContacts();
+  selectedFriend = friend;
+  renderContacts();
 
- $('welcome').classList.add('hidden');
- $('header').classList.remove('hidden');
- $('messages').classList.remove('hidden');
- $('composer').classList.remove('hidden');
+  $("welcome").classList.add("hidden");
+  $("header").classList.remove("hidden");
+  $("messages").classList.remove("hidden");
+  $("composer").classList.remove("hidden");
+  $("header").textContent = friend.email;
 
- $('header').textContent=friend.email;
+  if (channel) {
+    await db.removeChannel(channel);
+    channel = null;
+  }
 
- if(channel) {
-  await db.removeChannel(channel);
-  channel=null;
- }
+  await loadMessages();
 
- await loadMessages();
-
- channel=db.channel('chat-'+[user.id,friend.id].sort().join('-'))
- .on('postgres_changes',{
-  event:'INSERT',
-  schema:'public',
-  table:'messages'
- },payload=>{
-  const m=payload.new;
-  if(
-   (m.sender_id===user.id&&m.receiver_id===friend.id)||
-   (m.sender_id===friend.id&&m.receiver_id===user.id)
-  ) appendMessage(m);
- }).subscribe();
+  channel = db.channel("chat-" + [user.id, friend.id].sort().join("-"))
+    .on("postgres_changes", {
+      event: "INSERT",
+      schema: "public",
+      table: "messages"
+    }, payload => {
+      const m = payload.new;
+      if ((m.sender_id === user.id && m.receiver_id === friend.id) ||
+          (m.sender_id === friend.id && m.receiver_id === user.id)) {
+        appendMessage(m);
+      }
+    }).subscribe();
 }
 
 function appendMessage(m) {
- if(document.querySelector(`[data-id="${m.id}"]`)) return;
-
- const bubble=document.createElement('div');
- bubble.className='bubble'+
-  (m.sender_id===user.id?' mine':'');
- bubble.dataset.id=m.id;
- bubble.textContent=m.body;
-
- $('messages').append(bubble);
- $('messages').scrollTop=$('messages').scrollHeight;
+  if (document.querySelector(`[data-id="${m.id}"]`)) return;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (m.sender_id === user.id ? " mine" : "");
+  bubble.dataset.id = m.id;
+  bubble.textContent = m.body;
+  $("messages").append(bubble);
+  $("messages").scrollTop = $("messages").scrollHeight;
 }
 
 async function loadMessages() {
- $('messages').innerHTML='';
+  $("messages").innerHTML = "";
+  const f = selectedFriend.id;
+  const { data, error: e } = await db.from("messages")
+    .select("*")
+    .or(`and(sender_id.eq.${user.id},receiver_id.eq.${f}),and(sender_id.eq.${f},receiver_id.eq.${user.id})`)
+    .order("created_at", { ascending: true })
+    .limit(300);
 
- const f=selectedFriend.id;
-
- const {data,error:e}=await db.from('messages')
- .select('*')
- .or(`and(sender_id.eq.${user.id},receiver_id.eq.${f}),and(sender_id.eq.${f},receiver_id.eq.${user.id})`)
- .order('created_at',{ascending:true})
- .limit(300);
-
- if(e) return alert(e.message);
-
- data.forEach(appendMessage);
-}
-
-$('signup').onclick=async()=>{
- error('');
-
- const {error:e}=await db.auth.signUp({
-  email:$('email').value.trim(),
-  password:$('password').value
- });
-
- if(e) error(e.message);
- else error('Check your email to confirm your account, then log in.');
-};
-
-$('login').onclick=async()=>{
- error('');
-
- const {data,error:e}=await db.auth.signInWithPassword({
-  email:$('email').value.trim(),
-  password:$('password').value
- });
-
- if(e) return error(e.message);
-
- user=data.user;
- showApp();
- await loadContacts();
-};
-
-document.querySelectorAll('[data-provider]').forEach(button=>{
- button.onclick=async()=>{
-  const provider=button.dataset.provider;
-  button.disabled=true;
-
-  const options={
-   redirectTo:location.origin+location.pathname
-  };
-
-  if(provider==='azure') options.scopes='email';
-
-  const {error:e}=await db.auth.signInWithOAuth({
-   provider,
-   options
-  });
-
-  if(e) {
-   error(e.message);
-   button.disabled=false;
+  if (e) {
+    alert("Couldn't load messages: " + e.message);
+    return;
   }
- };
-});
-
-$('logout').onclick=async()=>{
- await db.auth.signOut();
- location.reload();
-};
-
-$('addFriend').onclick=addFriend;
-$('search').oninput=renderContacts;
-
-$('composer').onsubmit=async e=>{
- e.preventDefault();
-
- const body=$('messageInput').value.trim();
- if(!body||!selectedFriend) return;
-
- $('messageInput').value='';
-
- const {error:e}=await db.from('messages').insert({
-  sender_id:user.id,
-  receiver_id:selectedFriend.id,
-  body
- });
-
- if(e) alert(e.message);
-};
-
-const {data:{session}}=await db.auth.getSession();
-
-if(session) {
- user=session.user;
- showApp();
- await loadContacts();
+  (data || []).forEach(appendMessage);
 }
 
-db.auth.onAuthStateChange(async(event,session)=>{
- if(session&&!user) {
-  user=session.user;
-  showApp();
-  await loadContacts();
- }
-});
+async function start() {
+  showError("Connecting to Chat88...");
+
+  try {
+    const { createClient } = await import(
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+    );
+
+    const SUPABASE_URL = "https://pcwskjxftzztiysgzrif.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_j-AuSaF8f1J79gV81ILXFg_SmRKV15K";
+    db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    showError("");
+
+    $("signup").addEventListener("click", async () => {
+      showError("");
+      const email = $("email").value.trim();
+      const password = $("password").value;
+
+      if (!email || !email.includes("@")) return showError("Enter a valid email address.");
+      if (password.length < 6) return showError("Your password must be at least 6 characters.");
+
+      setBusy(true);
+      try {
+        const { data, error: e } = await db.auth.signUp({ email, password });
+        if (e) return showError(e.message);
+
+        if (data.session && data.user) {
+          user = data.user;
+          showApp();
+          await loadContacts();
+          showError("");
+        } else {
+          showError("Account created! Check your email for a confirmation link. If it doesn't arrive, check Spam or ask the site owner to review Supabase email settings.");
+        }
+      } catch (e) {
+        showError("Sign-up failed: " + (e.message || "Unknown error"));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    $("login").addEventListener("click", async () => {
+      showError("");
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      if (!email || !password) return showError("Enter your email and password first.");
+
+      setBusy(true);
+      try {
+        const { data, error: e } = await db.auth.signInWithPassword({ email, password });
+        if (e) return showError(e.message);
+
+        user = data.user;
+        showApp();
+        await loadContacts();
+        showError("");
+      } catch (e) {
+        showError("Sign-in failed: " + (e.message || "Unknown error"));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    document.querySelectorAll("[data-provider]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const provider = button.dataset.provider;
+        showError("");
+        button.disabled = true;
+        try {
+          const options = { redirectTo: location.origin + location.pathname };
+          if (provider === "azure") options.scopes = "email";
+          const { error: e } = await db.auth.signInWithOAuth({ provider, options });
+          if (e) {
+            showError(e.message);
+            button.disabled = false;
+          }
+        } catch (e) {
+          showError("Social sign-in failed: " + (e.message || "Unknown error"));
+          button.disabled = false;
+        }
+      });
+    });
+
+    $("logout").addEventListener("click", async () => {
+      await db.auth.signOut();
+      location.reload();
+    });
+
+    $("addFriend").addEventListener("click", addFriend);
+    $("search").addEventListener("input", renderContacts);
+
+    $("composer").addEventListener("submit", async e => {
+      e.preventDefault();
+      const body = $("messageInput").value.trim();
+      if (!body || !selectedFriend) return;
+      $("messageInput").value = "";
+      const { error: e2 } = await db.from("messages").insert({
+        sender_id: user.id,
+        receiver_id: selectedFriend.id,
+        body
+      });
+      if (e2) alert(e2.message);
+    });
+
+    const { data, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+
+    if (data.session) {
+      user = data.session.user;
+      showApp();
+      await loadContacts();
+    }
+
+    db.auth.onAuthStateChange(async (_event, session) => {
+      if (session && !user) {
+        user = session.user;
+        showApp();
+        await loadContacts();
+      }
+    });
+  } catch (e) {
+    console.error("Chat88 startup error:", e);
+    showError("Chat88 couldn't connect. " + (e.message || "Check your internet connection, then reload the page."));
+  }
+}
+
+start();
 </script>
 </body>
 </html>
