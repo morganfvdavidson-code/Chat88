@@ -31,18 +31,12 @@ body[data-theme="sunset"]{--bg:#1c1018;--panel:#301c2a;--panel2:#42253a;--line:#
 <div id="auth" class="auth-wrap"><div class="auth-card">
  <div class="brand"><div class="logo">88</div><div><strong>Chat88</strong><small>YOUR PEOPLE. YOUR CHAT.</small></div></div>
  <h1 id="authTitle">Welcome to Chat88</h1><p class="sub" id="authSubtitle">Create an account or log in to message your friends.</p>
- <div class="auth-tabs"><button id="showSignup" class="active" type="button">Create account</button><button id="showLogin" type="button">Log in</button></div>
- <div id="signupFields">
-  <div class="field"><label for="displayName">DISPLAY NAME</label><input id="displayName" maxlength="30" autocomplete="nickname" placeholder="What should friends call you?"></div>
-  <div class="field"><label for="phone">PHONE NUMBER (OPTIONAL)</label><input id="phone" type="tel" autocomplete="tel" placeholder="+1 555 123 4567"><div class="phone-help">Your phone number is private and isn't shown in friend search.</div></div>
- </div>
- <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
- <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
- <div class="actions"><button class="primary" id="signup" type="button">Create account</button><button class="primary hidden" id="login" type="button">Log in</button></div>
+ <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+ <div class="actions"><button class="primary" id="emailContinue" type="button">Continue with email</button></div>
+ <p class="note" style="margin-top:10px">We'll email you a secure sign-in link. Open it to create your account or log in—no password or profile setup needed.</p>
  <button class="guest-link" id="guestMode" type="button">Continue as guest — no email needed</button>
- <div class="divider">OR CONTINUE WITH</div>
- <div class="oauth-list"><button class="oauth-btn" data-provider="google">🌐 Google</button><button class="oauth-btn" data-provider="azure">▦ Microsoft</button><button class="oauth-btn" data-provider="discord">🎮 Discord</button><button class="oauth-btn" data-provider="apple">● Apple</button></div>
- <div id="authError" class="error" role="status" aria-live="polite"></div><p class="note">Use a display name friends can recognize. Never share your password with anyone.</p>
+ 
+ <div id="authError" class="error" role="status" aria-live="polite"></div>
 </div></div>
 <div id="app" class="app hidden"><aside class="sidebar">
  <div class="brand"><div class="logo">88</div><strong>Chat88</strong></div>
@@ -93,10 +87,9 @@ body[data-theme="sunset"]{--bg:#1c1018;--panel:#301c2a;--panel2:#42253a;--line:#
 
 <div id="toast" class="toast hidden"></div>
 <script type="module">
-const $=id=>document.getElementById(id);let db,user,profile,selectedFriend=null,contacts=[],channel=null,authMode='signup';
+const $=id=>document.getElementById(id);let db,user,profile,selectedFriend=null,contacts=[],channel=null;
 const say=(m)=>{$('authError').textContent=m||''};function toast(m){$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)}
-function setMode(mode){authMode=mode;const signup=mode==='signup';$('signupFields').classList.toggle('hidden',!signup);$('signup').classList.toggle('hidden',!signup);$('login').classList.toggle('hidden',signup);$('showSignup').classList.toggle('active',signup);$('showLogin').classList.toggle('active',!signup);$('authTitle').textContent=signup?'Create your Chat88 account':'Welcome back';$('authSubtitle').textContent=signup?'Set up your profile so friends can find you.':'Log in to continue your conversations.';$('password').autocomplete=signup?'new-password':'current-password';say('')}
-function busy(v){$('signup').disabled=v;$('login').disabled=v;$('signup').textContent=v?'Creating...':'Create account';$('login').textContent=v?'Logging in...':'Log in'}
+function busy(v){$('emailContinue').disabled=v;$('emailContinue').textContent=v?'Sending link...':'Continue with email'}
 function showApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('myName').textContent=profile?.display_name||user?.email||'Chat88 member';$('myEmail').textContent=user?.email||''}
 async function getProfile(){const {data,error}=await db.from('profiles').select('id,email,display_name').eq('id',user.id).maybeSingle();if(error)throw error;profile=data||{display_name:user.email?.split('@')[0]||'Chat88 member'};}
 async function loadContacts(){const {data,error}=await db.from('friendships').select('user_a,user_b').or(`user_a.eq.${user.id},user_b.eq.${user.id}`);if(error){toast('Could not load friends: '+error.message);return}const ids=(data||[]).map(x=>x.user_a===user.id?x.user_b:x.user_a);if(!ids.length){contacts=[];renderContacts();return}const {data:rows,error:e}=await db.from('profiles').select('id,email,display_name').in('id',ids);if(e){toast(e.message);return}contacts=rows||[];renderContacts()}
@@ -183,12 +176,12 @@ $('guestComposer').onsubmit=e=>{e.preventDefault();const body=$('guestMessageInp
 $('upgradePlus').onclick=openPlus;$('plusClose').onclick=closePlus;$('plusModal').onclick=e=>{if(e.target===$('plusModal'))closePlus()};$('plusBuy').onclick=startPlusCheckout;
 document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{if($('plusStatus').textContent.includes('member'))applyTheme(b.dataset.themeChoice);else toast('Premium themes are for Chat88+ members.')});
 await loadPlusStatus();
-$('showSignup').onclick=()=>setMode('signup');$('showLogin').onclick=()=>setMode('login');$('signup').onclick=async()=>{say('');const display_name=$('displayName').value.trim(),phone_number=$('phone').value.trim(),email=$('email').value.trim().toLowerCase(),password=$('password').value;if(display_name.length<2||display_name.length>30)return say('Display name must be between 2 and 30 characters.');if(!email.includes('@'))return say('Enter a valid email address.');if(password.length<6)return say('Password must be at least 6 characters.');if(phone_number&&!/^\+?[0-9() .-]{7,20}$/.test(phone_number))return say('Enter a valid phone number or leave it blank.');busy(true);try{const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name,phone_number}}});if(error)throw error;if(data.session){user=data.user;await enterApp();say('')}else say('Account created! Check your email for a confirmation link, then log in.')}catch(e){say(e.message||'Could not create account.')}finally{busy(false)}};$('login').onclick=async()=>{say('');const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!email||!password)return say('Enter your email and password.');busy(true);try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;await enterApp();say('')}catch(e){say(e.message||'Could not log in.')}finally{busy(false)}};
+$('emailContinue').onclick=async()=>{say('');const email=$('email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return say('Enter a valid email address.');busy(true);try{const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:{display_name:email.split('@')[0]}}});if(error)throw error;say('Check your inbox! We sent a secure sign-in link to '+email+'. Open it on this device to finish signing in.');}catch(e){say(e.message||'Could not send the email link.')}finally{busy(false)}};
 document.querySelectorAll('[data-provider]').forEach(btn=>btn.onclick=async()=>{const provider=btn.dataset.provider;try{const options={redirectTo:location.origin+location.pathname};if(provider==='azure')options.scopes='email';const {error}=await db.auth.signInWithOAuth({provider,options});if(error)throw error}catch(e){say('Social sign-in: '+e.message)}});
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};$('addFriend').onclick=findFriend;$('search').oninput=renderContacts;$('composer').onsubmit=async e=>{e.preventDefault();const body=$('messageInput').value.trim();if(!body||!selectedFriend)return;$('messageInput').value='';const {error}=await db.from('messages').insert({sender_id:user.id,receiver_id:selectedFriend.id,body});if(error)toast(error.message)};
 const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session){user=data.session.user;await enterApp()}db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!user){user=session.user;await enterApp()}else if(!session&&user){user=null;location.reload()}})
 }catch(e){console.error(e);say('Chat88 could not connect: '+(e.message||'Check your internet connection and reload.'))}}
-setMode('signup');
+
 $('guestMode').onclick=startGuest;
 $('guestExit').onclick=exitGuest;
 $('guestComposer').onsubmit=e=>{e.preventDefault();const body=$('guestMessageInput').value.trim();if(!body)return;guestPeople[guestSelected].messages.push({from:'You',body});$('guestMessageInput').value='';renderGuestMessages()};
